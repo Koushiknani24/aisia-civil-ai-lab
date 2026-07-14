@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AISIA-Lab: AI-Powered Civil Engineering Virtual Lab</title>
+  <!-- Custom design CSS -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Chart.js for data visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons for premium UI icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div>
+        <div class="logo-section">
+          <div class="logo-icon">A</div>
+          <div class="logo-text">
+            <h1>AISIA-Lab</h1>
+            <p>Structural Intelligence</p>
+          </div>
+        </div>
+        
+        <nav>
+          <ul class="nav-menu">
+            <li>
+              <a class="nav-item active" data-tab="emi-lab">
+                <i data-lucide="activity"></i>
+                <span>EMI Sensor Lab</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-item" data-tab="excavation-tab">
+                <i data-lucide="layers"></i>
+                <span>Excavation Monitor</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-item" data-tab="ai-studio">
+                <i data-lucide="brain"></i>
+                <span>AI Diagnostic Studio</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-item" data-tab="network-map">
+                <i data-lucide="map"></i>
+                <span>Sensor Network Map</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-item" data-tab="theory-tab">
+                <i data-lucide="book-open"></i>
+                <span>Theory & Reference</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+      
+      <div class="sidebar-footer">
+        <span class="badge-asia">AISIA Virtual Lab v1.2</span>
+        <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.3;">
+          Inspired by NTU Singapore PZT Sensor Research.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-workspace">
+      
+      <!-- Top header telemetry bar -->
+      <header class="header-bar">
+        <div class="header-title">
+          <h2 id="current-tab-title">Electromechanical Impedance (EMI) Laboratory</h2>
+        </div>
+        
+        <div class="system-status">
+          <div class="status-indicator">
+            <span style="color: var(--text-muted);">AI Calibration:</span>
+            <span id="header-ai-status" style="color: var(--status-critical); font-weight: 600;">OFFLINE</span>
+          </div>
+          <div class="status-indicator">
+            <span style="color: var(--text-muted);">Geotechnical FS:</span>
+            <span id="header-geotech-fs" class="telemetry-value-short healthy" style="font-family: var(--font-mono); font-weight: 700;">--</span>
+          </div>
+          <div class="status-indicator">
+            <span class="dot pulse"></span>
+            <span>SYSTEM ONLINE</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace Views -->
+      <div class="workspace-content">
+
+        <!-- 1. EMI SENSOR LAB TAB -->
+        <section id="emi-lab" class="tab-pane active">
+          
+          <div class="mrt-header-info">
+            <div class="mrt-header-icon"><i data-lucide="microscope"></i></div>
+            <div class="mrt-header-text">
+              <h3>Lead Zirconate Titanate (PZT) Electromechanical Impedance Spectroscopy</h3>
+              <p>
+                Simulate structural integrity scans. When high-frequency electrical voltage is applied to a bonded PZT transducer, it vibrates the host structure. The mechanical impedance of the structure couples back as an electrical impedance signature. Any physical damage alters this frequency response.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-1-2">
+            
+            <!-- Controls card -->
+            <div class="card glow-cyan">
+              <div class="card-header">
+                <h3 class="card-title"><i data-lucide="sliders"></i>Simulation Parameters</h3>
+              </div>
+              
+              <div class="control-group">
+                <label class="control-label">
+                  <span>Host Substrate Material</span>
+                </label>
+                <div class="pill-selector">
+                  <div class="pill-option">
+                    <input type="radio" id="mat-concrete" name="emi-material" value="concrete" checked>
+                    <label for="mat-concrete">Concrete</label>
+                  </div>
+                  <div class="pill-option">
+                    <input type="radio" id="mat-steel" name="emi-material" value="steel">
+                    <label for="mat-steel">Steel Beam</label>
+                  </div>
+                  <div class="pill-option">
+                    <input type="radio" id="mat-rock" name="emi-material" value="rock">
+                    <label for="mat-rock">Rock Mass</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label">
+                  <span>Simulated Damage Type</span>
+                </label>
+                <div class="pill-selector">
+                  <div class="pill-option">
+                    <input type="radio" id="dmg-crack" name="emi-dmg-type" value="crack" checked>
+                    <label for="dmg-crack">Structural Crack</label>
+                  </div>
+                  <div class="pill-option">
+                    <input type="radio" id="dmg-void" name="emi-dmg-type" value="void">
+                    <label for="dmg-void">Internal Void</label>
+                  </div>
+                  <div class="pill-option">
+                    <input type="radio" id="dmg-corrosion" name="emi-dmg-type" value="corrosion">
+                    <label for="dmg-corrosion">Joint Slip / Rust</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Damage Severity</span>
+                  <span id="val-dmg-severity" class="control-value">0%</span>
+                </div>
+                <input type="range" id="slider-dmg-severity" min="0" max="100" value="0">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Distance to PZT Sensor</span>
+                  <span id="val-sensor-dist" class="control-value">1.5m</span>
+                </div>
+                <input type="range" id="slider-sensor-dist" min="0.1" max="10.0" step="0.1" value="1.5">
+              </div>
+
+              <div style="margin-top: 30px;">
+                <button id="btn-run-sweep" class="btn">
+                  <i data-lucide="play"></i>
+                  <span>Acquire EMI Signature</span>
+                </button>
+              </div>
+
+            </div>
+
+            <!-- Graph and visualization card -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i data-lucide="line-chart"></i>Electromechanical Admittance Curve</h3>
+                <span id="badge-rmsd-index" class="badge-asia" style="background: rgba(6, 182, 212, 0.1); color: var(--accent-cyan); border-color: rgba(6, 182, 212, 0.3);">
+                  RMSD: 0.00%
+                </span>
+              </div>
+              
+              <!-- Conductance sweep chart container -->
+              <div style="height: 300px; width: 100%; position: relative; margin-bottom: 20px;">
+                <canvas id="emi-chart"></canvas>
+              </div>
+
+              <div class="grid-2">
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Root Mean Square Deviation</span>
+                  <div id="telemetry-rmsd" class="telemetry-value healthy">0.0%</div>
+                </div>
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Integrity Status</span>
+                  <div id="telemetry-integrity-status" class="telemetry-value healthy">NOMINAL</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- PZT Coupling Simulation sandbox visualizer -->
+          <div class="card" style="margin-top: 24px;">
+            <div class="card-header">
+              <h3 class="card-title"><i data-lucide="view"></i>High-Frequency Boundary Physics Visualization</h3>
+            </div>
+            
+            <div class="sensor-sandbox">
+              <div class="pzt-wire"></div>
+              <div id="sandbox-material" class="material-block material-concrete">
+                <div class="pzt-patch">PZT</div>
+                <div class="pzt-active-ring"></div>
+                <div id="visual-crack-element" class="visual-crack"></div>
+                <div id="stress-glow-element" class="stress-overlay"></div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 2. DEEP EXCAVATION MONITOR TAB -->
+        <section id="excavation-tab" class="tab-pane">
+          
+          <div class="mrt-header-info">
+            <div class="mrt-header-icon"><i data-lucide="subway"></i></div>
+            <div class="mrt-header-text">
+              <h3>Singapore MRT Deep Excavation - Real-time Shoring & Retaining Wall Telemetry</h3>
+              <p>
+                Analyze inclinometer wall deflection and axial strut loads from diaphragm walls. PZT sensors bonded directly to critical load-bearing struts monitor strain impedance. Overloading causes peak shifts (high RMSD) indicating buckle risk.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-1-2">
+            
+            <!-- Geotechnical Excavation Controls -->
+            <div class="card glow-cyan">
+              <div class="card-header">
+                <h3 class="card-title"><i data-lucide="settings"></i>Geotechnical Controls</h3>
+              </div>
+              
+              <div class="control-group">
+                <label class="control-label">Soil Profile (Subgrade)</label>
+                <select id="select-soil-profile" class="btn btn-secondary" style="text-align: left; background: var(--sidebar-bg); width: 100%;">
+                  <option value="soft_clay">Soft Marine Clay (Singapore Kallang Fm)</option>
+                  <option value="sandy_silt">Sandy Silt (Singapore Old Alluvium)</option>
+                  <option value="stiff_clay">Stiff Clay (Singapore Old Alluvium)</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Surcharge Load (Ground Level)</span>
+                  <span id="val-surcharge" class="control-value">20 kPa</span>
+                </div>
+                <input type="range" id="slider-surcharge" min="0" max="100" value="20">
+              </div>
+
+              <div class="control-group">
+                <label class="control-label">Excavation Stage</label>
+                <div class="pill-selector" style="flex-direction: column; gap: 4px;">
+                  <div class="pill-option">
+                    <input type="radio" id="stage-1" name="excavation-stage" value="1" checked>
+                    <label for="stage-1" style="text-align: left; padding: 10px 16px;">Stage 1: -5.0m Depth (Strut 1 Installed)</label>
+                  </div>
+                  <div class="pill-option">
+                    <input type="radio" id="stage-2" name="excavation-stage" value="2">
+                    <label for="stage-2" style="text-align: left; padding: 10px 16px;">Stage 2: -12.0m Depth (Struts 1 & 2 Installed)</label>
+                  </div>
+                  <div class="pill-option">
+                    <input type="radio" id="stage-3" name="excavation-stage" value="3">
+                    <label for="stage-3" style="text-align: left; padding: 10px 16px;">Stage 3: -20.0m Depth (Struts 1, 2 & 3 Installed)</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="telemetry-grid" style="margin-top: 24px;">
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Basal Heave F.S.</span>
+                  <div id="telemetry-basal-fs" class="telemetry-value healthy">3.2</div>
+                </div>
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Wall Max Deflect</span>
+                  <div id="telemetry-max-deflect" class="telemetry-value healthy">12.4 mm</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Real-time Excavation Graph -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i data-lucide="bar-chart-2"></i>Shoring Wall Lateral Deflection & Ground Settlement</h3>
+              </div>
+              <div class="grid-2">
+                <div style="height: 320px; position: relative;">
+                  <span style="font-size: 0.75rem; color: var(--text-muted); display: block; text-align: center; margin-bottom: 5px;">
+                    Inclinometer Deflection Profile (mm) vs Depth (m)
+                  </span>
+                  <canvas id="wall-deflection-chart"></canvas>
+                </div>
+                <div style="height: 320px; position: relative;">
+                  <span style="font-size: 0.75rem; color: var(--text-muted); display: block; text-align: center; margin-bottom: 5px;">
+                    Ground Surface Settlement Profile (mm) vs Distance (m)
+                  </span>
+                  <canvas id="settlement-chart"></canvas>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Deep Excavation Cross-Section Visualizer -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i data-lucide="eye"></i>2D Finite Element Profile & Active Strut Telemetry</h3>
+            </div>
+            
+            <div class="grid-2-1">
+              <div class="excavation-visualizer">
+                <canvas id="excavation-canvas" class="excavation-canvas"></canvas>
+              </div>
+              
+              <!-- PZT Telemetry on Struts -->
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="telemetry-item">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="telemetry-label" style="font-weight: 600; color: var(--accent-cyan);">PZT Sensor S1 (Strut 1)</span>
+                    <span id="badge-s1-rmsd" class="badge-asia">Offline</span>
+                  </div>
+                  <div id="telemetry-s1-force" class="telemetry-value">--</div>
+                  <span style="font-size: 0.7rem; color: var(--text-muted);">Preload: 100 kN | Capacity: 1500 kN</span>
+                </div>
+
+                <div class="telemetry-item">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="telemetry-label" style="font-weight: 600; color: var(--accent-cyan);">PZT Sensor S2 (Strut 2)</span>
+                    <span id="badge-s2-rmsd" class="badge-asia">Offline</span>
+                  </div>
+                  <div id="telemetry-s2-force" class="telemetry-value">--</div>
+                  <span style="font-size: 0.7rem; color: var(--text-muted);">Preload: 150 kN | Capacity: 2000 kN</span>
+                </div>
+
+                <div class="telemetry-item">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="telemetry-label" style="font-weight: 600; color: var(--accent-cyan);">PZT Sensor S3 (Strut 3)</span>
+                    <span id="badge-s3-rmsd" class="badge-asia">Offline</span>
+                  </div>
+                  <div id="telemetry-s3-force" class="telemetry-value">--</div>
+                  <span style="font-size: 0.7rem; color: var(--text-muted);">Preload: 200 kN | Capacity: 2500 kN</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 3. AI DIAGNOSTIC STUDIO TAB -->
+        <section id="ai-studio" class="tab-pane">
+          
+          <div class="mrt-header-info">
+            <div class="mrt-header-icon" style="color: var(--accent-purple);"><i data-lucide="cpu"></i></div>
+            <div class="mrt-header-text">
+              <h3>AISIA Artificial Neural Network (ANN) Diagnostic Engine</h3>
+              <p>
+                Train an artificial neural network to map raw Electromechanical Impedance curves and calculated RMSD damage indices to structural integrity status. The neural network computes feedforward activations to diagnose concrete damage or strut buckling risks.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            
+            <!-- ANN network model drawing -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i data-lucide="network"></i>Neural Network Synapse Model</h3>
+                <span id="badge-ai-trained" class="badge-asia" style="background: rgba(239, 68, 68, 0.15); color: var(--status-critical); border-color: rgba(239, 68, 68, 0.3);">UNTRAINED</span>
+              </div>
+              
+              <div class="network-canvas-container" id="net-container">
+                <div class="scanner-overlay"></div>
+                <canvas id="network-canvas"></canvas>
+              </div>
+
+              <div style="margin-top: 20px; display: flex; gap: 12px;">
+                <button id="btn-train-ai" class="btn btn-purple">
+                  <i data-lucide="zap"></i>
+                  <span>Train AI Diagnostic Model</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- AI Training metrics log and prediction results -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i data-lucide="terminal"></i>AI Diagnostic Scan Output</h3>
+              </div>
+              
+              <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px;">
+                <div style="background: rgba(7, 10, 19, 0.5); padding: 16px; border-radius: 12px; border: 1px solid var(--card-border); min-height: 120px;" class="scanning-block">
+                  <div class="control-label" style="font-weight: bold; margin-bottom: 6px; letter-spacing: 0.5px;">ANALYST REPORT:</div>
+                  <div id="ai-report-text" style="font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.5; color: var(--text-muted);">
+                    [Waiting for AI training calibration... Click 'Train AI Diagnostic Model' to run training iterations and backpropagation.]
+                  </div>
+                </div>
+
+                <div class="telemetry-grid">
+                  <div class="telemetry-item">
+                    <span class="telemetry-label">Epoch Progress</span>
+                    <div id="ai-telemetry-epoch" class="telemetry-value">0 / 200</div>
+                  </div>
+                  <div class="telemetry-item">
+                    <span class="telemetry-label">Validation Accuracy</span>
+                    <div id="ai-telemetry-accuracy" class="telemetry-value">--</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="height: 180px; position: relative;">
+                <span style="font-size: 0.75rem; color: var(--text-muted); display: block; text-align: center; margin-bottom: 5px;">
+                  Model MSE Loss & Validation Accuracy vs Epochs
+                </span>
+                <canvas id="ai-training-chart"></canvas>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- 4. SENSOR NETWORK TOPOLOGY MAP -->
+        <section id="network-map" class="tab-pane">
+          
+          <div class="mrt-header-info">
+            <div class="mrt-header-icon" style="color: var(--status-info);"><i data-lucide="map-pin"></i></div>
+            <div class="mrt-header-text">
+              <h3>Singapore MRT Subway Station Box - Sensor Topology Map</h3>
+              <p>
+                View the spatial distribution of PZT sensors across the deep excavation shoring walls, struts, and concrete base slab. Click any sensor node to inspect real-time electromechanical impedance sweeps and diagnostic logs.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-2-1">
+            
+            <!-- Plan View SVG Map -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i data-lucide="binary"></i>Spatial Node Topology (Plan View)</h3>
+                <span class="badge-asia" style="background: rgba(59, 130, 246, 0.1); color: var(--status-info); border-color: rgba(59, 130, 246, 0.3);">
+                  Data Fusion Active
+                </span>
+              </div>
+              
+              <div class="sensor-map-container">
+                <svg class="sensor-map-svg" viewBox="0 0 600 350" id="mrt-map-svg">
+                  <!-- Ground Wall outer boundary -->
+                  <rect x="50" y="30" width="500" height="280" fill="rgba(255, 255, 255, 0.02)" stroke="rgba(255, 255, 255, 0.1)" stroke-width="2" rx="10"/>
+                  
+                  <!-- Excavation D-Walls (Diaphragm walls left and right) -->
+                  <line x1="120" y1="30" x2="120" y2="310" stroke="#475569" stroke-width="8" stroke-dasharray="2,2" />
+                  <line x1="480" y1="30" x2="480" y2="310" stroke="#475569" stroke-width="8" stroke-dasharray="2,2" />
+                  <text x="130" y="45" fill="var(--text-muted)" font-size="9" font-family="Outfit">Diaphragm Wall (Left)</text>
+                  <text x="390" y="45" fill="var(--text-muted)" font-size="9" font-family="Outfit">Diaphragm Wall (Right)</text>
+
+                  <!-- Horizontal Struts (Strut Level 1, 2, 3) -->
+                  <!-- Strut Row 1 -->
+                  <line x1="120" y1="90" x2="480" y2="90" stroke="rgba(255,255,255,0.15)" stroke-width="5" />
+                  <line x1="120" y1="170" x2="480" y2="170" stroke="rgba(255,255,255,0.15)" stroke-width="5" />
+                  <line x1="120" y1="250" x2="480" y2="250" stroke="rgba(255,255,255,0.15)" stroke-width="5" />
+                  
+                  <text x="280" y="80" fill="var(--text-muted)" font-size="8" font-family="Outfit">Strut Level 1 (-2m)</text>
+                  <text x="280" y="160" fill="var(--text-muted)" font-size="8" font-family="Outfit">Strut Level 2 (-9m)</text>
+                  <text x="280" y="240" fill="var(--text-muted)" font-size="8" font-family="Outfit">Strut Level 3 (-16m)</text>
+
+                  <!-- PZT Sensor Nodes on Left Wall (PZT-W1, W2, W3) -->
+                  <g class="sensor-node-dot" id="node-PZT-W1" transform="translate(120, 70)">
+                    <circle r="8" fill="var(--status-healthy)" class="pulse" />
+                    <circle r="4" fill="#fff" />
+                    <text x="12" y="4" class="sensor-node-label">PZT-W1</text>
+                  </g>
+                  <g class="sensor-node-dot" id="node-PZT-W2" transform="translate(120, 150)">
+                    <circle r="8" fill="var(--status-healthy)" />
+                    <circle r="4" fill="#fff" />
+                    <text x="12" y="4" class="sensor-node-label">PZT-W2</text>
+                  </g>
+                  <g class="sensor-node-dot" id="node-PZT-W3" transform="translate(120, 230)">
+                    <circle r="8" fill="var(--status-healthy)" />
+                    <circle r="4" fill="#fff" />
+                    <text x="12" y="4" class="sensor-node-label">PZT-W3</text>
+                  </g>
+
+                  <!-- PZT Sensor Nodes on Struts (PZT-S1, S2, S3) -->
+                  <g class="sensor-node-dot" id="node-PZT-S1" transform="translate(300, 90)">
+                    <circle r="8" fill="var(--status-healthy)" />
+                    <circle r="4" fill="#fff" />
+                    <text x="-48" y="-10" class="sensor-node-label">PZT-S1 (Strut 1)</text>
+                  </g>
+                  <g class="sensor-node-dot" id="node-PZT-S2" transform="translate(300, 170)">
+                    <circle r="8" fill="var(--status-healthy)" />
+                    <circle r="4" fill="#fff" />
+                    <text x="-48" y="-10" class="sensor-node-label">PZT-S2 (Strut 2)</text>
+                  </g>
+                  <g class="sensor-node-dot" id="node-PZT-S3" transform="translate(300, 250)">
+                    <circle r="8" fill="var(--status-healthy)" />
+                    <circle r="4" fill="#fff" />
+                    <text x="-48" y="-10" class="sensor-node-label">PZT-S3 (Strut 3)</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Selected Node Details -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i data-lucide="radio"></i>Node Telemetry: <span id="map-selected-node" style="color: var(--accent-cyan);">PZT-S1</span></h3>
+              </div>
+              
+              <div class="sensor-pill-list">
+                <div class="sensor-pill active" data-node="PZT-S1">PZT-S1</div>
+                <div class="sensor-pill" data-node="PZT-S2">PZT-S2</div>
+                <div class="sensor-pill" data-node="PZT-S3">PZT-S3</div>
+                <div class="sensor-pill" data-node="PZT-W1">PZT-W1</div>
+                <div class="sensor-pill" data-node="PZT-W2">PZT-W2</div>
+                <div class="sensor-pill" data-node="PZT-W3">PZT-W3</div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Node Location</span>
+                  <div id="map-node-location" style="font-size: 1.05rem; font-weight: 600;">Strut Level 1 (-2.0m depth)</div>
+                </div>
+
+                <div class="telemetry-grid">
+                  <div class="telemetry-item">
+                    <span class="telemetry-label">Peak Resonance Shift</span>
+                    <div id="map-node-shift" class="telemetry-value" style="font-size: 1.25rem;">0.00 kHz</div>
+                  </div>
+                  <div class="telemetry-item">
+                    <span class="telemetry-label">Node RMSD Index</span>
+                    <div id="map-node-rmsd" class="telemetry-value healthy" style="font-size: 1.25rem;">0.2%</div>
+                  </div>
+                </div>
+
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Local Integrity Diagnosis</span>
+                  <div id="map-node-diagnosis" class="telemetry-value healthy" style="font-size: 1.15rem;">NOMINAL</div>
+                </div>
+
+                <div style="height: 120px; position: relative;">
+                  <canvas id="map-mini-chart"></canvas>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- 5. THEORY & DOCUMENTATION TAB -->
+        <section id="theory-tab" class="tab-pane">
+          
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i data-lucide="info"></i>Theoretical Principles of Electromechanical Impedance (EMI)</h3>
+            </div>
+            
+            <div class="workspace-content" style="padding: 10px 0; color: var(--text-secondary);">
+              
+              <div class="doc-section">
+                <h3>1. Introduction to PZT Smart Sensors</h3>
+                <p>
+                  Lead Zirconate Titanate (PZT) patches are smart piezoelectric ceramic transducers. Under the EMI methodology, a single PZT patch acts simultaneously as an actuator and a sensor. When driven by a high-frequency AC voltage sweep, the patch deforms due to the converse piezoelectric effect. This deformation exerts force on the host structural element, causing micro-vibrations. The structural mechanical resistance (impedance) reacts back onto the patch, altering its electrical impedance.
+                </p>
+              </div>
+
+              <div class="doc-section">
+                <h3>2. Governing Electromechanical Formulation</h3>
+                <p>
+                  The electromechanical admittance $Y(f)$—which is the inverse of electrical impedance $Z(f)$—measured across the electrical terminals of the PZT sensor is mathematically coupled to the mechanical impedance of the structure $Z_s(f)$ and the sensor itself $Z_a(f)$:
+                </p>
+                <div class="equation-block">
+                  Y(f) = i \cdot (2\pi f) \cdot \frac{w_p \cdot l_p}{h_p} \cdot \left[ \bar{\epsilon}_{33}^T - \frac{d_{31}^2 \cdot Y^E}{1-\nu} + \frac{d_{31}^2 \cdot Y^E}{1-\nu} \left( \frac{Z_{a}(f)}{Z_{a}(f) + Z_{s}(f)} \right) \left(\frac{\tan(\kappa \cdot l_p)}{\kappa \cdot l_p}\right) \right]
+                  <span class="eq-desc">
+                    Where $w_p, l_p, h_p$ are sensor dimensions; $d_{31}$ is piezoelectric coupling constant; $Y^E$ is Young's modulus; $\bar{\epsilon}_{33}^T$ is dielectric permittivity; and $Z_s$ is structural mechanical impedance.
+                  </span>
+                </div>
+                <p>
+                  Because the sensor properties remain constant, any alteration in the physical characteristics of the structural host (e.g. stiffness reduction due to cracking, or joint slippage) directly changes $Z_s(f)$, which propagates through to the measured electrical conductance $G(f) = Re(Y)$.
+                </p>
+              </div>
+
+              <div class="doc-section">
+                <h3>3. Damage Quantification (RMSD Index)</h3>
+                <p>
+                  To quantitatively index structural degradation from baseline scans, civil engineers employ statistical metrics, primarily the **Root Mean Square Deviation (RMSD)**:
+                </p>
+                <div class="equation-block">
+                  RMSD (\%) = \sqrt{ \frac{\sum_{i=1}^N \left( G_{current}(f_i) - G_{baseline}(f_i) \right)^2}{\sum_{i=1}^N \left( G_{baseline}(f_i) \right)^2} } \times 100
+                  <span class="eq-desc">
+                    Where $G_{current}$ and $G_{baseline}$ represent conductance magnitudes at frequency sampling point $f_i$.
+                  </span>
+                </div>
+                <p>
+                  - **RMSD &lt; 2%**: Healthy state, environmental variations.<br>
+                  - **2% to 5%**: Early micro-cracking / minor load stress shifts.<br>
+                  - **5% to 15%**: Intermediate structural degradation (joint slippage, severe voids).<br>
+                  - **&gt; 15%**: Critical structural yielding, delamination, or imminent buckle failure.
+                </p>
+              </div>
+
+              <div class="doc-section">
+                <h3>4. References & Academic Citations</h3>
+                <div style="background: rgba(255,255,255,0.01); border: 1px solid var(--card-border); padding: 16px; border-radius: 8px; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.5;">
+                  [1] Annamdas, V. G. M., Yang, Y., & Soh, C. K. (2011). "Smart Sensor for Monitoring Excavation of Mass Rapid Transit Station: World's First Application of PZT Impedance Sensors for Monitoring Civil Engineering Construction in Singapore". LAP Lambert Academic Publishing. ISBN: 978-3843389082.<br><br>
+                  [2] Soh, C. K., Tseng, K. K. H., Bhalla, S., & Shanker, A. (2000). "Local health monitoring of concrete structures using piezo-impedance transducers". Journal of Transportation Engineering, ASCE, 126(2), 176-183.
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Simulation scripts -->
+  <script src="js/simulation.js"></script>
+  <script src="js/excavation.js"></script>
+  <script src="js/network.js"></script>
+  <!-- Main application driver -->
+  <script src="js/app.js"></script>
+</body>
+</html>
