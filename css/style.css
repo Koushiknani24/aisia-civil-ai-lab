@@ -1,21 +1,21 @@
 /* AISIA-Lab: AI-Powered Civil Engineering Virtual Lab */
-/* Professional Corporate Design System (Stripe/Vercel inspired) */
+/* Professional Corporate Design System - Default Light Slate Mode */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 :root {
-  /* DARK THEME (Default) */
-  --bg-color: #0f172a;
-  --sidebar-bg: #090d16;
-  --card-bg: #1e293b;
-  --card-border: #334155;
-  --input-bg: #0f172a;
+  /* DEFAULT LIGHT SLATE THEME (Notion/Linear style) */
+  --bg-color: #f8fafc;
+  --sidebar-bg: #0f172a;           /* Keep dark sidebar for professional dashboard contrast */
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0;
+  --input-bg: #f1f5f9;
   
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
   --text-muted: #64748b;
   
-  /* Brand/Status Accents */
+  /* Brand & Status Accents */
   --accent-primary: #2563eb;       /* Corporate Blue */
   --accent-primary-rgb: 37, 99, 235;
   --accent-purple: #7c3aed;        /* Science Violet */
@@ -31,23 +31,22 @@
   --border-radius: 8px;
 }
 
-/* LIGHT THEME (Triggered via class) */
-body.light-theme {
-  --bg-color: #f8fafc;
-  --sidebar-bg: #0f172a;           /* Keep sidebar dark for professional contrast */
-  --card-bg: #ffffff;
-  --card-border: #e2e8f0;
-  --input-bg: #f1f5f9;
+/* DARK THEME (Activated via class) */
+body.dark-theme {
+  --bg-color: #0f172a;
+  --sidebar-bg: #090d16;
+  --card-bg: #1e293b;
+  --card-border: #334155;
+  --input-bg: #0f172a;
   
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
   --text-muted: #64748b;
   
-  /* Accents shift slightly for readability in light mode */
-  --accent-primary: #1d4ed8;
-  --status-healthy: #047857;
-  --status-warning: #b45309;
-  --status-critical: #b91c1c;
+  --accent-primary: #3b82f6;       /* Lighter blue in dark theme */
+  --status-healthy: #10b981;
+  --status-warning: #f59e0b;
+  --status-critical: #ef4444;
 }
 
 * {
@@ -102,12 +101,12 @@ body {
   z-index: 10;
 }
 
-/* Keep sidebar text elements light since sidebar stays dark always */
 .sidebar .logo-text h1 {
   font-size: 1.2rem;
   font-weight: 700;
   color: #ffffff;
 }
+
 .sidebar .logo-text p {
   font-size: 0.7rem;
   color: #3b82f6;
@@ -115,13 +114,17 @@ body {
   letter-spacing: 0.5px;
   font-weight: 600;
 }
+
 .sidebar .nav-item {
   color: #94a3b8;
+  border: 1px solid transparent;
 }
+
 .sidebar .nav-item:hover {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.03);
 }
+
 .sidebar .nav-item.active {
   background: rgba(37, 99, 235, 0.15);
   border-color: rgba(37, 99, 235, 0.3);
@@ -167,7 +170,6 @@ body {
   font-size: 0.9rem;
   cursor: pointer;
   transition: var(--transition-smooth);
-  border: 1px solid transparent;
 }
 
 .nav-item i {
@@ -185,18 +187,7 @@ body {
   gap: 12px;
 }
 
-.badge-asia {
-  font-size: 0.7rem;
-  padding: 4px 8px;
-  background: rgba(124, 58, 237, 0.1);
-  color: var(--accent-purple);
-  border: 1px solid rgba(124, 58, 237, 0.2);
-  border-radius: 20px;
-  align-self: flex-start;
-  font-weight: 600;
-}
-
-/* Theme Toggle Control inside sidebar */
+/* Theme Toggle switch styling */
 .theme-toggle-container {
   display: flex;
   align-items: center;
@@ -276,10 +267,11 @@ input:checked + .theme-slider:before {
   padding: 0 32px;
   background-color: var(--card-bg);
   flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
 }
 
 .header-title h2 {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 600;
   letter-spacing: -0.2px;
 }
@@ -327,7 +319,7 @@ input:checked + .theme-slider:before {
   display: block;
 }
 
-/* Grid systems */
+/* Grids */
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -356,13 +348,7 @@ input:checked + .theme-slider:before {
   margin-bottom: 20px;
 }
 
-@media(max-width: 1024px) {
-  .grid-2, .grid-1-2, .grid-2-1, .grid-3 {
-    grid-template-columns: 1fr !important;
-  }
-}
-
-/* Corporate Flat Card Design */
+/* White Corporate Card Design */
 .card {
   background-color: var(--card-bg);
   border: 1px solid var(--card-border);
@@ -370,6 +356,11 @@ input:checked + .theme-slider:before {
   padding: 20px;
   transition: var(--transition-smooth);
   position: relative;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.card:hover {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
 }
 
 .card-header {
@@ -382,7 +373,7 @@ input:checked + .theme-slider:before {
 }
 
 .card-title {
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -419,6 +410,43 @@ input:checked + .theme-slider:before {
   font-weight: 600;
 }
 
+/* Select inputs */
+select.btn-secondary {
+  text-align: left;
+  background-color: var(--input-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  padding: 10px 14px;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px;
+}
+
+/* Sweep Required Warning Label */
+.sweep-warning-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--status-warning);
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(217, 119, 6, 0.08);
+  border: 1px solid rgba(217, 119, 6, 0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.sweep-warning-label.show {
+  opacity: 1;
+}
+
 /* Flat range sliders */
 input[type="range"] {
   -webkit-appearance: none;
@@ -438,7 +466,8 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 50%;
   background: var(--accent-primary);
   cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
   transition: transform 0.1s;
 }
 
@@ -479,7 +508,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 .pill-option input[type="radio"]:checked + label {
   background-color: var(--card-bg);
   color: var(--accent-primary);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
   border: 1px solid var(--card-border);
 }
 
@@ -509,7 +538,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 .telemetry-value {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-family: var(--font-mono);
   font-weight: 700;
   color: var(--text-primary);
@@ -555,7 +584,6 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 .btn-secondary:hover {
   background: var(--card-border);
-  transform: none;
 }
 
 .btn-purple {
@@ -730,6 +758,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
   display: flex;
   align-items: center;
   gap: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
 }
 
 .mrt-header-icon {

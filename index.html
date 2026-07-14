@@ -64,7 +64,7 @@
       
       <div class="sidebar-footer">
         <div class="theme-toggle-container">
-          <span class="theme-toggle-label">Light Mode</span>
+          <span class="theme-toggle-label">Dark Mode</span>
           <label class="theme-switch">
             <input type="checkbox" id="theme-toggle-checkbox">
             <span class="theme-slider"></span>
@@ -122,8 +122,9 @@
             
             <!-- Controls card -->
             <div class="card glow-cyan">
-              <div class="card-header">
+              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
                 <h3 class="card-title"><i data-lucide="sliders"></i>Simulation Parameters</h3>
+                <span id="lbl-sweep-warning" class="sweep-warning-label">Sweep Required</span>
               </div>
               
               <div class="control-group">
@@ -416,9 +417,19 @@
               </div>
               
               <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px;">
-                <div style="background: rgba(7, 10, 19, 0.5); padding: 16px; border-radius: 12px; border: 1px solid var(--card-border); min-height: 120px;" class="scanning-block">
+                <div class="control-group" style="margin-bottom: 4px;">
+                  <label class="control-label" style="font-weight: 500;">Input Telemetry Source</label>
+                  <select id="select-ai-signal-source" class="btn btn-secondary" style="text-align: left; background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text-primary); width: 100%;">
+                    <option value="emi_active">Active EMI Lab Sensor (Live Sandbox)</option>
+                    <option value="pzt_s1">MRT Strut Sensor: PZT-S1 (Level 1)</option>
+                    <option value="pzt_s2">MRT Strut Sensor: PZT-S2 (Level 2)</option>
+                    <option value="pzt_s3">MRT Strut Sensor: PZT-S3 (Level 3)</option>
+                  </select>
+                </div>
+
+                <div style="background: var(--input-bg); padding: 16px; border-radius: var(--border-radius); border: 1px solid var(--card-border); min-height: 120px;" class="scanning-block">
                   <div class="control-label" style="font-weight: bold; margin-bottom: 6px; letter-spacing: 0.5px;">ANALYST REPORT:</div>
-                  <div id="ai-report-text" style="font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.5; color: var(--text-muted);">
+                  <div id="ai-report-text" style="font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.5; color: var(--text-secondary);">
                     [Waiting for AI training calibration... Click 'Train AI Diagnostic Model' to run training iterations and backpropagation.]
                   </div>
                 </div>

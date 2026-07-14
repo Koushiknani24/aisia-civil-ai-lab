@@ -17,7 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
       baselineG: [],
       currentG: [],
       rmsd: 0.0,
-      status: 'NOMINAL'
+      status: 'NOMINAL',
+      pendingSweep: false
     },
     excavation: {
       stage: 1,
@@ -57,6 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const emiSensorDistSlider = document.getElementById('slider-sensor-dist');
   const emiSensorDistVal = document.getElementById('val-sensor-dist');
   const btnRunSweep = document.getElementById('btn-run-sweep');
+  const lblSweepWarning = document.getElementById('lbl-sweep-warning');
 
   // Form elements - Excavation
   const selectSoilProfile = document.getElementById('select-soil-profile');
@@ -66,32 +68,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Form elements - AI Studio
   const btnTrainAI = document.getElementById('btn-train-ai');
+  const selectAISignalSource = document.getElementById('select-ai-signal-source');
 
   // Theme Toggle Elements
   const themeToggle = document.getElementById('theme-toggle-checkbox');
 
   // 1. THEME MANAGEMENT
   function getThemeColors() {
-    const isLight = document.body.classList.contains('light-theme');
+    const isDark = document.body.classList.contains('dark-theme');
     return {
-      text: isLight ? '#475569' : '#94a3b8',
-      textMuted: isLight ? '#64748b' : '#64748b',
-      grid: isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.05)',
-      soilSoft: isLight ? '#f1f5f9' : '#1c1e28',
-      soilStiff: isLight ? '#e2e8f0' : '#141720',
-      voidBg: isLight ? '#ffffff' : '#0b0f19',
-      border: isLight ? '#cbd5e1' : '#334155',
-      primary: isLight ? '#2563eb' : '#2563eb'
+      text: isDark ? '#94a3b8' : '#475569',
+      textMuted: isDark ? '#64748b' : '#64748b',
+      grid: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.06)',
+      soilSoft: isDark ? '#1c1e28' : '#f1f5f9',
+      soilStiff: isDark ? '#141720' : '#e2e8f0',
+      voidBg: isDark ? '#0b0f19' : '#ffffff',
+      border: isDark ? '#334155' : '#e2e8f0',
+      primary: isDark ? '#3b82f6' : '#2563eb'
     };
   }
 
   function initTheme() {
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    if (savedTheme === 'light') {
-      document.body.classList.add('light-theme');
+    // Default theme is Light Mode
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark-theme');
       if (themeToggle) themeToggle.checked = true;
     } else {
-      document.body.classList.remove('light-theme');
+      document.body.classList.remove('dark-theme');
       if (themeToggle) themeToggle.checked = false;
     }
     
@@ -141,11 +145,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (themeToggle) {
     themeToggle.addEventListener('change', () => {
       if (themeToggle.checked) {
-        document.body.classList.add('light-theme');
-        localStorage.setItem('theme', 'light');
-      } else {
-        document.body.classList.remove('light-theme');
+        document.body.classList.add('dark-theme');
         localStorage.setItem('theme', 'dark');
+      } else {
+        document.body.classList.remove('dark-theme');
+        localStorage.setItem('theme', 'light');
       }
 
       updateAllChartsTheme();
@@ -191,6 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
         aiVisualizer.resizeCanvas();
         aiVisualizer.buildNetworkLayout();
         aiVisualizer.animate();
+        runAIDiagnosis();
       }, 50);
     } else if (tabId === 'excavation-tab') {
       setTimeout(() => {
@@ -340,26 +345,33 @@ document.addEventListener('DOMContentLoaded', () => {
       stressGlow.style.opacity = 0;
     }
 
-    // Update AI classification
-    if (aiVisualizer.trained) {
-      const diagnosis = aiVisualizer.classify(state.emi.rmsd, state.excavation.data ? state.excavation.data.structuralFS : 3.0);
-      updateAIDiagnosisReport(diagnosis);
-    }
+    // Reset warnings
+    state.emi.pendingSweep = false;
+    if (lblSweepWarning) lblSweepWarning.classList.remove('show');
+
+    // Run AI diagnosis
+    runAIDiagnosis();
+  }
+
+  // Trigger warning on slider changes without updating sweep instantly
+  function triggerPendingSweep() {
+    state.emi.pendingSweep = true;
+    if (lblSweepWarning) lblSweepWarning.classList.add('show');
   }
 
   function bindEMIControls() {
     emiDmgSeveritySlider.addEventListener('input', () => {
       emiDmgSeverityVal.textContent = `${emiDmgSeveritySlider.value}%`;
-      updateEMISweep();
+      triggerPendingSweep();
     });
 
     emiSensorDistSlider.addEventListener('input', () => {
       emiSensorDistVal.textContent = `${emiSensorDistSlider.value}m`;
-      updateEMISweep();
+      triggerPendingSweep();
     });
 
-    emiMaterialRadios.forEach(r => r.addEventListener('change', updateEMISweep));
-    emiDmgTypeRadios.forEach(r => r.addEventListener('change', updateEMISweep));
+    emiMaterialRadios.forEach(r => r.addEventListener('change', triggerPendingSweep));
+    emiDmgTypeRadios.forEach(r => r.addEventListener('change', triggerPendingSweep));
 
     btnRunSweep.addEventListener('click', () => {
       const sandboxBlock = document.querySelector('.material-block');
@@ -536,16 +548,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     drawExcavationProfile();
 
-    if (aiVisualizer.trained) {
-      const currentHighestRMSD = Math.max(
-        result.sensorTelemetry.PZT_S1,
-        result.sensorTelemetry.PZT_S2,
-        result.sensorTelemetry.PZT_S3
-      );
-      
-      const diagnosis = aiVisualizer.classify(currentHighestRMSD, result.structuralFS);
-      updateAIDiagnosisReport(diagnosis);
-    }
+    // Run AI diagnosis
+    runAIDiagnosis();
   }
 
   function drawExcavationProfile() {
@@ -821,6 +825,37 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function runAIDiagnosis() {
+    if (!aiVisualizer.trained) return;
+
+    const source = selectAISignalSource.value;
+    let rmsd = 0.0;
+    let fs = 3.0;
+
+    if (source === 'emi_active') {
+      rmsd = state.emi.rmsd;
+      fs = state.excavation.data ? state.excavation.data.structuralFS : 3.0;
+    } else if (source === 'pzt_s1') {
+      if (state.excavation.data && state.excavation.data.activeStruts[0]) {
+        rmsd = state.excavation.data.sensorTelemetry.PZT_S1;
+        fs = state.excavation.data.structuralFS;
+      }
+    } else if (source === 'pzt_s2') {
+      if (state.excavation.data && state.excavation.data.activeStruts[1]) {
+        rmsd = state.excavation.data.sensorTelemetry.PZT_S2;
+        fs = state.excavation.data.structuralFS;
+      }
+    } else if (source === 'pzt_s3') {
+      if (state.excavation.data && state.excavation.data.activeStruts[2]) {
+        rmsd = state.excavation.data.sensorTelemetry.PZT_S3;
+        fs = state.excavation.data.structuralFS;
+      }
+    }
+
+    const diagnosis = aiVisualizer.classify(rmsd, fs);
+    updateAIDiagnosisReport(diagnosis);
+  }
+
   function updateAIDiagnosisReport(diagnosis) {
     const reportText = document.getElementById('ai-report-text');
     const headerAIStatus = document.getElementById('header-ai-status');
@@ -876,24 +911,16 @@ document.addEventListener('DOMContentLoaded', () => {
           badgeAITrained.style.background = 'var(--input-bg)';
 
           state.ai.trained = true;
-
-          let highestRMSD = state.emi.rmsd;
-          let fs = 3.0;
-          if (state.excavation.data) {
-            highestRMSD = Math.max(
-              highestRMSD,
-              state.excavation.data.sensorTelemetry.PZT_S1,
-              state.excavation.data.sensorTelemetry.PZT_S2,
-              state.excavation.data.sensorTelemetry.PZT_S3
-            );
-            fs = state.excavation.data.structuralFS;
-          }
-          
-          const diagnosis = aiVisualizer.classify(highestRMSD, fs);
-          updateAIDiagnosisReport(diagnosis);
+          runAIDiagnosis();
         }
       );
     });
+
+    if (selectAISignalSource) {
+      selectAISignalSource.addEventListener('change', () => {
+        runAIDiagnosis();
+      });
+    }
   }
 
 
