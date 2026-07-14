@@ -38,7 +38,7 @@ class AINetworkVisualizer {
     if (!this.canvas) return;
     const rect = this.canvas.parentElement.getBoundingClientRect();
     this.canvas.width = rect.width;
-    this.canvas.height = rect.height || 280;
+    this.canvas.height = rect.height || 260;
   }
 
   buildNetworkLayout() {
@@ -108,9 +108,8 @@ class AINetworkVisualizer {
   }
 
   spawnTrainingParticles() {
-    // Spawn pulses flowing from input to output (feedforward) or output to input (backprop)
     const isBackprop = Math.random() > 0.5;
-    const speed = 2.5;
+    const isLight = document.body.classList.contains('light-theme');
 
     for (let l = 0; l < this.layers.length - 1; l++) {
       const fromLayer = isBackprop ? l + 1 : l;
@@ -130,7 +129,7 @@ class AINetworkVisualizer {
         targetY: n2.y,
         progress: 0,
         speed: 0.05 + Math.random() * 0.03,
-        color: isBackprop ? 'rgba(168, 85, 247, 0.8)' : 'rgba(6, 182, 212, 0.8)' // purple = backprop, cyan = forward
+        color: isBackprop ? 'rgba(124, 58, 237, 0.8)' : 'rgba(37, 99, 235, 0.8)' // purple = backprop, blue = forward
       });
     }
   }
@@ -139,6 +138,7 @@ class AINetworkVisualizer {
     if (!this.ctx || !this.canvas) return;
 
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    const isLight = document.body.classList.contains('light-theme');
 
     // Draw Synapses (layer connections)
     for (let l = 0; l < this.nodes.length - 1; l++) {
@@ -159,7 +159,7 @@ class AINetworkVisualizer {
             alpha = 0.15;
           }
           
-          this.ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+          this.ctx.strokeStyle = isLight ? `rgba(15, 23, 42, ${alpha * 1.5})` : `rgba(255, 255, 255, ${alpha})`;
           this.ctx.lineWidth = 1;
           this.ctx.stroke();
         });
@@ -195,7 +195,7 @@ class AINetworkVisualizer {
         targetY: n2.y,
         progress: 0,
         speed: 0.06,
-        color: 'rgba(6, 182, 212, 0.4)'
+        color: isLight ? 'rgba(37, 99, 235, 0.6)' : 'rgba(37, 99, 235, 0.4)'
       });
     }
 
@@ -203,55 +203,55 @@ class AINetworkVisualizer {
     this.nodes.forEach((layer, layerIndex) => {
       layer.forEach((node, nodeIndex) => {
         this.ctx.beginPath();
-        this.ctx.arc(node.x, node.y, 8, 0, Math.PI * 2);
+        this.ctx.arc(node.x, node.y, 7, 0, Math.PI * 2);
         
-        let fillColor = '#1e293b';
-        let strokeColor = '#475569';
+        let fillColor = isLight ? '#f1f5f9' : '#1e293b';
+        let strokeColor = isLight ? '#cbd5e1' : '#475569';
         let glowColor = 'transparent';
         let glowSize = 0;
 
         if (this.isTraining) {
           // Flash nodes randomly during training
           if (Math.random() < 0.3) {
-            fillColor = 'rgba(6, 182, 212, 0.6)';
-            strokeColor = 'var(--accent-cyan)';
-            glowColor = 'rgba(6, 182, 212, 0.3)';
-            glowSize = 10;
+            fillColor = isLight ? 'rgba(37, 99, 235, 0.4)' : 'rgba(37, 99, 235, 0.6)';
+            strokeColor = 'var(--accent-primary)';
+            glowColor = 'rgba(37, 99, 235, 0.3)';
+            glowSize = 8;
           }
         } else if (this.trained) {
           // Highlight nodes based on activity
           if (layerIndex === 0) {
-            // Inputs: Cyan activation
-            fillColor = '#0f172a';
-            strokeColor = 'var(--accent-cyan)';
-            glowColor = 'rgba(6, 182, 212, 0.2)';
+            // Inputs: Primary activation
+            fillColor = isLight ? '#ffffff' : '#0f172a';
+            strokeColor = 'var(--accent-primary)';
+            glowColor = 'rgba(37, 99, 235, 0.2)';
             glowSize = 6;
           } else if (layerIndex === this.nodes.length - 1) {
             // Outputs: maps to classification
             const activeOutputIdx = window.activeAIClassificationIndex || 0;
             if (nodeIndex === activeOutputIdx) {
               if (nodeIndex === 0) { // Healthy
-                fillColor = '#064e3b';
+                fillColor = isLight ? '#d1fae5' : '#064e3b';
                 strokeColor = 'var(--status-healthy)';
-                glowColor = 'rgba(16, 185, 129, 0.4)';
-                glowSize = 12;
+                glowColor = 'rgba(16, 185, 129, 0.3)';
+                glowSize = 10;
               } else if (nodeIndex === 1) { // Warning
-                fillColor = '#78350f';
+                fillColor = isLight ? '#fef3c7' : '#78350f';
                 strokeColor = 'var(--status-warning)';
-                glowColor = 'rgba(245, 158, 11, 0.4)';
-                glowSize = 12;
+                glowColor = 'rgba(245, 158, 11, 0.3)';
+                glowSize = 10;
               } else { // Critical
-                fillColor = '#7f1d1d';
+                fillColor = isLight ? '#fee2e2' : '#7f1d1d';
                 strokeColor = 'var(--status-critical)';
-                glowColor = 'rgba(239, 68, 68, 0.4)';
-                glowSize = 12;
+                glowColor = 'rgba(239, 68, 68, 0.3)';
+                glowSize = 10;
               }
             }
           } else {
-            // Hidden layers: Purple/Cyan activation
-            fillColor = '#0f172a';
+            // Hidden layers: Purple activation
+            fillColor = isLight ? '#ffffff' : '#0f172a';
             strokeColor = 'var(--accent-purple)';
-            glowColor = 'rgba(168, 85, 247, 0.15)';
+            glowColor = 'rgba(124, 58, 237, 0.15)';
             glowSize = 5;
           }
         }
@@ -268,32 +268,30 @@ class AINetworkVisualizer {
         this.ctx.fill();
         this.ctx.shadowBlur = 0; // reset
         this.ctx.strokeStyle = strokeColor;
-        this.ctx.lineWidth = 2;
+        this.ctx.lineWidth = 1.8;
         this.ctx.stroke();
 
-        // Node labels for Outputs
+        // Node labels
+        this.ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
         if (layerIndex === this.nodes.length - 1) {
-          this.ctx.font = '10px Outfit';
-          this.ctx.fillStyle = 'var(--text-secondary)';
+          this.ctx.font = '10px Inter';
           let txt = '';
           if (nodeIndex === 0) txt = 'HEALTHY';
           else if (nodeIndex === 1) txt = 'DISTRESSED';
           else if (nodeIndex === 2) txt = 'CRITICAL';
           
-          this.ctx.fillText(txt, node.x + 14, node.y + 3);
+          this.ctx.fillText(txt, node.x + 14, node.y + 3.5);
         }
         
-        // Node labels for Inputs
         if (layerIndex === 0) {
-          this.ctx.font = '10px Outfit';
-          this.ctx.fillStyle = 'var(--text-secondary)';
+          this.ctx.font = '10px Inter';
           let txt = '';
           if (nodeIndex === 0) txt = 'EMI Spec';
           else if (nodeIndex === 1) txt = 'RMSD';
           else if (nodeIndex === 2) txt = 'Geo Depth';
           else if (nodeIndex === 3) txt = 'Strut Load';
           
-          this.ctx.fillText(txt, node.x - 65, node.y + 3);
+          this.ctx.fillText(txt, node.x - 65, node.y + 3.5);
         }
       });
     });

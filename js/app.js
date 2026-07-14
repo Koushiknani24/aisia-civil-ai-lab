@@ -67,7 +67,96 @@ document.addEventListener('DOMContentLoaded', () => {
   // Form elements - AI Studio
   const btnTrainAI = document.getElementById('btn-train-ai');
 
-  // 1. ROUTING & TAB NAVIGATION
+  // Theme Toggle Elements
+  const themeToggle = document.getElementById('theme-toggle-checkbox');
+
+  // 1. THEME MANAGEMENT
+  function getThemeColors() {
+    const isLight = document.body.classList.contains('light-theme');
+    return {
+      text: isLight ? '#475569' : '#94a3b8',
+      textMuted: isLight ? '#64748b' : '#64748b',
+      grid: isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.05)',
+      soilSoft: isLight ? '#f1f5f9' : '#1c1e28',
+      soilStiff: isLight ? '#e2e8f0' : '#141720',
+      voidBg: isLight ? '#ffffff' : '#0b0f19',
+      border: isLight ? '#cbd5e1' : '#334155',
+      primary: isLight ? '#2563eb' : '#2563eb'
+    };
+  }
+
+  function initTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light-theme');
+      if (themeToggle) themeToggle.checked = true;
+    } else {
+      document.body.classList.remove('light-theme');
+      if (themeToggle) themeToggle.checked = false;
+    }
+    
+    // Initial charts colors update
+    setTimeout(() => {
+      updateAllChartsTheme();
+    }, 100);
+  }
+
+  function updateAllChartsTheme() {
+    const colors = getThemeColors();
+    const charts = [emiChart, wallChart, settlementChart, aiChart, mapMiniChart];
+
+    charts.forEach(chart => {
+      if (!chart) return;
+
+      // Update axes scales
+      if (chart.options.scales) {
+        Object.keys(chart.options.scales).forEach(scaleKey => {
+          const scale = chart.options.scales[scaleKey];
+          if (scale.ticks) {
+            scale.ticks.color = colors.text;
+            scale.ticks.font = { family: 'Inter', size: 10 };
+          }
+          if (scale.title) {
+            scale.title.color = colors.text;
+            scale.title.font = { family: 'Inter', size: 11, weight: '500' };
+          }
+          if (scale.grid) {
+            scale.grid.color = colors.grid;
+          }
+        });
+      }
+
+      // Update legends
+      if (chart.options.plugins && chart.options.plugins.legend) {
+        if (chart.options.plugins.legend.labels) {
+          chart.options.plugins.legend.labels.color = colors.text;
+          chart.options.plugins.legend.labels.font = { family: 'Inter', size: 11 };
+        }
+      }
+
+      chart.update();
+    });
+  }
+
+  if (themeToggle) {
+    themeToggle.addEventListener('change', () => {
+      if (themeToggle.checked) {
+        document.body.classList.add('light-theme');
+        localStorage.setItem('theme', 'light');
+      } else {
+        document.body.classList.remove('light-theme');
+        localStorage.setItem('theme', 'dark');
+      }
+
+      updateAllChartsTheme();
+      drawExcavationProfile();
+      aiVisualizer.buildNetworkLayout();
+      aiVisualizer.animate();
+      updateMapSelectedNodeUI(state.selectedMapNode);
+    });
+  }
+
+  // 2. ROUTING & TAB NAVIGATION
   tabLinks.forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
@@ -112,34 +201,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 2. EMI SPECTROSCOPY SIMULATOR (TAB 1)
+  // 3. EMI SPECTROSCOPY SIMULATOR (TAB 1)
   function initEMIChart() {
     const ctx = document.getElementById('emi-chart').getContext('2d');
+    const colors = getThemeColors();
     
-    // Chart configurations
     emiChart = new Chart(ctx, {
       type: 'line',
       data: {
         labels: [],
         datasets: [
           {
-            label: 'Baseline Signature (Healthy)',
+            label: 'Baseline (Healthy)',
             data: [],
             borderColor: 'rgba(148, 163, 184, 0.4)',
             borderWidth: 2,
-            borderDash: [5, 5],
+            borderDash: [4, 4],
             pointRadius: 0,
             fill: false
           },
           {
-            label: 'Current Telemetry (Swept)',
+            label: 'Current Telemetry',
             data: [],
-            borderColor: 'rgba(6, 182, 212, 1)',
+            borderColor: '#2563eb', // Corporate Blue
             borderWidth: 2.5,
             pointRadius: 0,
-            fill: false,
-            shadowColor: 'rgba(6, 182, 212, 0.3)',
-            shadowBlur: 10
+            fill: false
           }
         ]
       },
@@ -148,19 +235,19 @@ document.addEventListener('DOMContentLoaded', () => {
         maintainAspectRatio: false,
         plugins: {
           legend: {
-            labels: { color: '#94a3b8', font: { family: 'Outfit' } }
+            labels: { color: colors.text, font: { family: 'Inter' } }
           }
         },
         scales: {
           x: {
-            title: { display: true, text: 'Frequency (kHz)', color: '#94a3b8' },
-            ticks: { color: '#64748b', maxTicksLimit: 12 },
-            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+            title: { display: true, text: 'Frequency (kHz)', color: colors.text },
+            ticks: { color: colors.text, maxTicksLimit: 12 },
+            grid: { color: colors.grid }
           },
           y: {
-            title: { display: true, text: 'Conductance G (mS)', color: '#94a3b8' },
-            ticks: { color: '#64748b' },
-            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+            title: { display: true, text: 'Conductance G (mS)', color: colors.text },
+            ticks: { color: colors.text },
+            grid: { color: colors.grid }
           }
         }
       }
@@ -168,7 +255,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateEMISweep() {
-    // Collect settings
     const material = document.querySelector('input[name="emi-material"]:checked').value;
     const damageType = document.querySelector('input[name="emi-dmg-type"]:checked').value;
     const damageSeverity = parseInt(emiDmgSeveritySlider.value);
@@ -213,17 +299,17 @@ document.addEventListener('DOMContentLoaded', () => {
     badgeRMSD.textContent = `RMSD: ${result.rmsd.toFixed(2)}%`;
     
     if (statusClass === 'healthy') {
-      badgeRMSD.style.borderColor = 'rgba(16, 185, 129, 0.3)';
+      badgeRMSD.style.borderColor = 'rgba(5, 150, 105, 0.3)';
       badgeRMSD.style.color = 'var(--status-healthy)';
-      badgeRMSD.style.background = 'rgba(16, 185, 129, 0.08)';
+      badgeRMSD.style.background = 'rgba(5, 150, 105, 0.08)';
     } else if (statusClass === 'warning') {
-      badgeRMSD.style.borderColor = 'rgba(245, 158, 11, 0.3)';
+      badgeRMSD.style.borderColor = 'rgba(217, 119, 6, 0.3)';
       badgeRMSD.style.color = 'var(--status-warning)';
-      badgeRMSD.style.background = 'rgba(245, 158, 11, 0.08)';
+      badgeRMSD.style.background = 'rgba(217, 119, 6, 0.08)';
     } else {
-      badgeRMSD.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+      badgeRMSD.style.borderColor = 'rgba(220, 38, 38, 0.3)';
       badgeRMSD.style.color = 'var(--status-critical)';
-      badgeRMSD.style.background = 'rgba(239, 68, 68, 0.08)';
+      badgeRMSD.style.background = 'rgba(220, 38, 38, 0.08)';
     }
 
     // Update Chart
@@ -244,11 +330,9 @@ document.addEventListener('DOMContentLoaded', () => {
       visualCrack.style.width = `${Math.max(2, 6 * (damageSeverity / 100))}px`;
       visualCrack.style.height = `${Math.max(10, 45 * (damageSeverity / 100))}px`;
       
-      // Calculate visual crack position based on distance (0.1m near, 10.0m far)
-      const offsetPercent = 50 + (damageDistance * 4.5); // shift right as distance increases
+      const offsetPercent = 50 + (damageDistance * 4.5); 
       visualCrack.style.left = `${offsetPercent}%`;
       
-      // Highlight mechanical stress area
       stressGlow.style.opacity = (damageSeverity / 100) * 0.8;
       stressGlow.style.left = `${offsetPercent - 15}%`;
     } else {
@@ -256,14 +340,13 @@ document.addEventListener('DOMContentLoaded', () => {
       stressGlow.style.opacity = 0;
     }
 
-    // Run AI Classification real-time update if AI is online
+    // Update AI classification
     if (aiVisualizer.trained) {
       const diagnosis = aiVisualizer.classify(state.emi.rmsd, state.excavation.data ? state.excavation.data.structuralFS : 3.0);
       updateAIDiagnosisReport(diagnosis);
     }
   }
 
-  // Bind sliders & controls in sweep lab
   function bindEMIControls() {
     emiDmgSeveritySlider.addEventListener('input', () => {
       emiDmgSeverityVal.textContent = `${emiDmgSeveritySlider.value}%`;
@@ -294,19 +377,21 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 
-  // 3. DEEP EXCAVATION SIMULATOR (TAB 2)
+  // 4. DEEP EXCAVATION SIMULATOR (TAB 2)
   function initExcavationCharts() {
+    const colors = getThemeColors();
+
     // 1. Wall Deflection Chart
     const ctxWall = document.getElementById('wall-deflection-chart').getContext('2d');
     wallChart = new Chart(ctxWall, {
       type: 'line',
       data: {
         datasets: [{
-          label: 'Wall Deflection Profile',
+          label: 'Deflection Profile',
           data: [],
-          borderColor: 'rgba(6, 182, 212, 1)',
+          borderColor: '#2563eb',
           borderWidth: 2.5,
-          pointRadius: 1,
+          pointRadius: 0,
           fill: false
         }]
       },
@@ -320,16 +405,16 @@ document.addEventListener('DOMContentLoaded', () => {
         plugins: { legend: { display: false } },
         scales: {
           x: {
-            title: { display: true, text: 'Deflection (mm)', color: '#94a3b8' },
-            ticks: { color: '#64748b' },
-            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+            title: { display: true, text: 'Deflection (mm)', color: colors.text },
+            ticks: { color: colors.text },
+            grid: { color: colors.grid },
             suggestedMax: 150
           },
           y: {
-            title: { display: true, text: 'Depth (m)', color: '#94a3b8' },
-            ticks: { color: '#64748b' },
-            grid: { color: 'rgba(255, 255, 255, 0.05)' },
-            reverse: true, // Ground level is at top (0)
+            title: { display: true, text: 'Depth (m)', color: colors.text },
+            ticks: { color: colors.text },
+            grid: { color: colors.grid },
+            reverse: true,
             suggestedMax: 35
           }
         }
@@ -344,11 +429,11 @@ document.addEventListener('DOMContentLoaded', () => {
         datasets: [{
           label: 'Ground Surface Settlement',
           data: [],
-          borderColor: 'rgba(168, 85, 247, 1)',
+          borderColor: '#7c3aed',
           borderWidth: 2,
           pointRadius: 0,
           fill: true,
-          backgroundColor: 'rgba(168, 85, 247, 0.05)'
+          backgroundColor: 'rgba(124, 58, 237, 0.05)'
         }]
       },
       options: {
@@ -361,15 +446,15 @@ document.addEventListener('DOMContentLoaded', () => {
         plugins: { legend: { display: false } },
         scales: {
           x: {
-            title: { display: true, text: 'Distance from Wall (m)', color: '#94a3b8' },
-            ticks: { color: '#64748b' },
-            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+            title: { display: true, text: 'Distance from Wall (m)', color: colors.text },
+            ticks: { color: colors.text },
+            grid: { color: colors.grid }
           },
           y: {
-            title: { display: true, text: 'Settlement (mm)', color: '#94a3b8' },
-            ticks: { color: '#64748b' },
-            grid: { color: 'rgba(255, 255, 255, 0.05)' },
-            reverse: true // settle downward
+            title: { display: true, text: 'Settlement (mm)', color: colors.text },
+            ticks: { color: colors.text },
+            grid: { color: colors.grid },
+            reverse: true
           }
         }
       }
@@ -385,7 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const result = window.excavationSimulator.simulateStage(stage, soilType, surcharge);
     state.excavation.data = result;
 
-    // Update geotechnical telemetry display
+    // Update geotechnical telemetry
     const telemetryBasal = document.getElementById('telemetry-basal-fs');
     const telemetryMaxDeflect = document.getElementById('telemetry-max-deflect');
     const headerGeotechFS = document.getElementById('header-geotech-fs');
@@ -393,7 +478,6 @@ document.addEventListener('DOMContentLoaded', () => {
     telemetryBasal.textContent = result.basalHeaveFS.toFixed(2);
     telemetryMaxDeflect.textContent = `${result.maxDeflectionVal.toFixed(1)} mm`;
 
-    // Apply colored warnings based on safety factors
     const fsClass = result.structuralFS < 1.3 ? 'critical' : result.structuralFS < 1.8 ? 'warning' : 'healthy';
     
     headerGeotechFS.textContent = result.structuralFS.toFixed(2);
@@ -409,8 +493,9 @@ document.addEventListener('DOMContentLoaded', () => {
     settlementChart.data.datasets[0].data = result.settlementProfile;
     settlementChart.update();
 
-    // Update strut loading texts & PZT telemetry badges
+    // Update struts
     const struts = ['S1', 'S2', 'S3'];
+    const capacities = [1500, 2000, 2500];
     struts.forEach((strut, index) => {
       const forceEl = document.getElementById(`telemetry-${strut.toLowerCase()}-force`);
       const badgeEl = document.getElementById(`badge-${strut.toLowerCase()}-rmsd`);
@@ -423,7 +508,6 @@ document.addEventListener('DOMContentLoaded', () => {
         forceEl.textContent = `${force.toFixed(0)} kN`;
         badgeEl.textContent = `RMSD: ${rmsd.toFixed(1)}%`;
         
-        // Strut indicator color
         let statusClass = 'healthy';
         if (rmsd >= 15.0) {
           statusClass = 'critical';
@@ -433,9 +517,9 @@ document.addEventListener('DOMContentLoaded', () => {
           badgeEl.className = 'badge-asia warning';
         } else {
           badgeEl.className = 'badge-asia';
-          badgeEl.style.borderColor = 'rgba(6,182,212,0.3)';
-          badgeEl.style.color = 'var(--accent-cyan)';
-          badgeEl.style.background = 'rgba(6,182,212,0.08)';
+          badgeEl.style.borderColor = 'var(--card-border)';
+          badgeEl.style.color = 'var(--accent-primary)';
+          badgeEl.style.background = 'var(--input-bg)';
         }
         
         forceEl.className = `telemetry-value ${statusClass}`;
@@ -446,17 +530,13 @@ document.addEventListener('DOMContentLoaded', () => {
         badgeEl.className = 'badge-asia';
         badgeEl.style.borderColor = 'var(--card-border)';
         badgeEl.style.color = 'var(--text-muted)';
-        badgeEl.style.background = 'rgba(255,255,255,0.02)';
+        badgeEl.style.background = 'var(--input-bg)';
       }
     });
 
-    // Redraw 2D profile rendering
     drawExcavationProfile();
 
-    // Trigger AI Diagnostic real-time updates if AI is online
     if (aiVisualizer.trained) {
-      // Map excavation values to AI diagnostic
-      // S3 or S2 sensor RMSD is the highest representation of stress
       const currentHighestRMSD = Math.max(
         result.sensorTelemetry.PZT_S1,
         result.sensorTelemetry.PZT_S2,
@@ -472,11 +552,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const canvas = document.getElementById('excavation-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    const colors = getThemeColors();
     
-    // Set width and height
     const rect = canvas.parentElement.getBoundingClientRect();
     canvas.width = rect.width;
-    canvas.height = rect.height || 480;
+    canvas.height = rect.height || 440;
 
     const w = canvas.width;
     const h = canvas.height;
@@ -487,42 +567,45 @@ document.addEventListener('DOMContentLoaded', () => {
     const wallDeflect = state.excavation.data ? state.excavation.data.wallDeflectionProfile : [];
     const activeStruts = state.excavation.data ? state.excavation.data.activeStruts : [true, false, false];
     
-    // Mapping scale coordinates
-    // Depth 0 to 35m mapped to Y from 40 to h-40
     const depthToY = (d) => 40 + (d / 35.0) * (h - 80);
-    // X center of subway box
     const xLeftWall = w * 0.28;
     const xRightWall = w * 0.72;
 
-    // Draw Soil Background
-    // Soil layer 1: Soft clay (0 to 18m)
-    ctx.fillStyle = '#1c1e28'; // Dark charcoal clay
+    // Draw soil layers using dynamic theme colors
+    ctx.fillStyle = colors.soilSoft;
     ctx.fillRect(0, depthToY(0), w, depthToY(18) - depthToY(0));
     
-    // Soil layer 2: Stiff clay (18 to 35m)
-    ctx.fillStyle = '#141720'; // darker slate
+    ctx.fillStyle = colors.soilStiff;
     ctx.fillRect(0, depthToY(18), w, depthToY(35) - depthToY(18));
 
-    // Draw Excavated Area (cut out soil between walls down to excavation stage depth)
-    ctx.fillStyle = '#0b0f19'; // empty dark void
+    // Excavation hole void
+    ctx.fillStyle = colors.voidBg;
     ctx.fillRect(xLeftWall, depthToY(0), xRightWall - xLeftWall, depthToY(stage) - depthToY(0));
 
+    // Layer divider line
+    ctx.strokeStyle = colors.border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, depthToY(18));
+    ctx.lineTo(w, depthToY(18));
+    ctx.stroke();
+
     // Soil layer labels
-    ctx.fillStyle = 'var(--text-muted)';
-    ctx.font = '9px Outfit';
-    ctx.fillText('Soft Marine Clay (-0.0m to -18.0m)', 10, depthToY(8));
-    ctx.fillText('Stiff Old Alluvium (-18.0m to -35.0m)', 10, depthToY(26));
+    ctx.fillStyle = colors.textMuted;
+    ctx.font = '10px Inter';
+    ctx.fillText('Soft Marine Clay (-0.0m to -18.0m)', 14, depthToY(8));
+    ctx.fillText('Stiff Old Alluvium (-18.0m to -35.0m)', 14, depthToY(26));
 
     // Draw Ground surface settlement visual lines behind walls
     if (state.excavation.data) {
-      ctx.strokeStyle = 'rgba(168, 85, 247, 0.4)';
+      ctx.strokeStyle = '#7c3aed';
       ctx.lineWidth = 1.5;
       
       // Left side settlement profile
       ctx.beginPath();
       state.excavation.data.settlementProfile.forEach(p => {
         const x = xLeftWall - p.distance * 3;
-        const y = depthToY(0) + p.settlement * 0.8; // scale settlement visually
+        const y = depthToY(0) + p.settlement * 0.8;
         if (x > 0) {
           if (p.distance === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
@@ -543,16 +626,14 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.stroke();
     }
 
-    // Draw Diaphragm Walls (Gray slabs)
+    // Draw Diaphragm Walls (D-walls)
     const drawWallOutline = (xBase, sign) => {
       ctx.beginPath();
       ctx.moveTo(xBase, depthToY(0));
       
-      // Plot inclinometer deflection along wall depth
       if (wallDeflect.length > 0) {
         wallDeflect.forEach(p => {
           const y = depthToY(p.depth);
-          // Scale deflection multiplier visually (1mm deflection -> 0.4px offset)
           const xOffset = p.deflection * 0.45 * sign; 
           ctx.lineTo(xBase + xOffset, y);
         });
@@ -560,29 +641,26 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.lineTo(xBase, depthToY(35));
       }
       
-      ctx.lineTo(xBase + (8 * sign), depthToY(35));
-      ctx.lineTo(xBase + (8 * sign), depthToY(0));
+      ctx.lineTo(xBase + (6 * sign), depthToY(35));
+      ctx.lineTo(xBase + (6 * sign), depthToY(0));
       ctx.closePath();
       
       ctx.fillStyle = '#64748b';
       ctx.fill();
       ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.2;
       ctx.stroke();
     };
 
-    drawWallOutline(xLeftWall, -1); // Left wall bends outward (left, -1 sign)
-    drawWallOutline(xRightWall, 1); // Right wall bends outward (right, 1 sign)
+    drawWallOutline(xLeftWall, -1);
+    drawWallOutline(xRightWall, 1);
 
-    // Draw Active Struts (cross steel frames)
+    // Draw Horizontal Struts
     const strutDepths = [2, 9, 16];
     strutDepths.forEach((sd, index) => {
       const isActive = activeStruts[index];
       const y = depthToY(sd);
       
-      ctx.beginPath();
-      // Draw strut axis connecting left wall inner edge to right wall inner edge
-      // Approximate walls deflections at strut depth
       let leftDeflect = 0;
       let rightDeflect = 0;
       if (wallDeflect.length > 0) {
@@ -596,95 +674,82 @@ document.addEventListener('DOMContentLoaded', () => {
       const x1 = xLeftWall - leftDeflect;
       const x2 = xRightWall + rightDeflect;
 
-      ctx.moveTo(x1, y - 6);
-      ctx.lineTo(x2, y - 6);
-      ctx.lineTo(x2, y + 6);
-      ctx.lineTo(x1, y + 6);
+      ctx.beginPath();
+      ctx.moveTo(x1, y - 5);
+      ctx.lineTo(x2, y - 5);
+      ctx.lineTo(x2, y + 5);
+      ctx.lineTo(x1, y + 5);
       ctx.closePath();
 
       if (isActive) {
-        // Draw steel girder lattice style inside strut
-        ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+        ctx.fillStyle = colors.soilStiff;
         ctx.fill();
         
-        // Apply stress warnings dynamically
         const force = state.excavation.data ? state.excavation.data.strutForces[index] : 0;
         const capacity = index === 0 ? 1500 : index === 1 ? 2000 : 2500;
         const loadRatio = force / capacity;
         
-        let strokeColor = 'rgba(6, 182, 212, 0.7)'; // healthy cyan
-        let glowColor = 'rgba(6, 182, 212, 0.2)';
-        
+        let strokeColor = '#2563eb'; // Corporate blue
         if (loadRatio > 0.85) {
           strokeColor = 'var(--status-critical)';
-          glowColor = 'rgba(239, 68, 68, 0.4)';
         } else if (loadRatio > 0.6) {
           strokeColor = 'var(--status-warning)';
-          glowColor = 'rgba(245, 158, 11, 0.3)';
         }
 
         ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Draw diagonal truss bars inside the strut
+        // Draw flat trusses
         ctx.beginPath();
         ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = 1;
-        const segmentCount = 10;
+        ctx.lineWidth = 0.8;
+        const segmentCount = 12;
         const segmentW = (x2 - x1) / segmentCount;
         for (let i = 0; i < segmentCount; i++) {
-          ctx.moveTo(x1 + i * segmentW, y - 6);
-          ctx.lineTo(x1 + (i + 1) * segmentW, y + 6);
-          ctx.moveTo(x1 + (i + 1) * segmentW, y - 6);
-          ctx.lineTo(x1 + i * segmentW, y + 6);
+          ctx.moveTo(x1 + i * segmentW, y - 5);
+          ctx.lineTo(x1 + (i + 1) * segmentW, y + 5);
         }
         ctx.stroke();
 
-        // Draw PZT Sensor Patch in center of active strut
+        // Sensor patch in center
         const xCenter = (x1 + x2) / 2;
-        ctx.fillStyle = '#e2e8f0';
+        ctx.fillStyle = '#cbd5e1';
         ctx.strokeStyle = '#94a3b8';
         ctx.lineWidth = 1;
-        ctx.fillRect(xCenter - 15, y - 10, 30, 8);
-        ctx.strokeRect(xCenter - 15, y - 10, 30, 8);
+        ctx.fillRect(xCenter - 12, y - 8, 24, 6);
+        ctx.strokeRect(xCenter - 12, y - 8, 24, 6);
         
-        // Sensor signal blinker
         ctx.fillStyle = loadRatio > 0.85 ? 'var(--status-critical)' : loadRatio > 0.6 ? 'var(--status-warning)' : 'var(--status-healthy)';
         ctx.beginPath();
-        ctx.arc(xCenter, y - 6, 2.5, 0, Math.PI * 2);
+        ctx.arc(xCenter, y - 5, 2, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.font = '8px JetBrains Mono';
-        ctx.fillStyle = '#fff';
-        ctx.fillText(`PZT-S${index+1}`, xCenter - 14, y - 13);
+        ctx.fillStyle = colors.text;
+        ctx.fillText(`PZT-S${index+1}`, xCenter - 13, y - 11);
       } else {
-        // Inactive strut drawn as dashed outline (design phase)
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = colors.border;
+        ctx.lineWidth = 1;
         ctx.setLineDash([4, 4]);
         ctx.stroke();
-        ctx.setLineDash([]); // reset
-        
-        ctx.font = '8px Outfit';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-        ctx.fillText(`PROPOSED STRUT S${index+1}`, (x1+x2)/2 - 38, y + 3);
+        ctx.setLineDash([]);
       }
     });
 
-    // Draw Excavation Soil Level indicators (digger marker)
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    // Excavation soil bottom line
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(xLeftWall, depthToY(stage));
     ctx.lineTo(xRightWall, depthToY(stage));
     ctx.stroke();
 
-    ctx.font = '9px Outfit';
-    ctx.fillStyle = 'var(--text-secondary)';
-    ctx.fillText(`Excavation Subgrade Stage Level: -${stage.toFixed(1)}m`, xLeftWall + 15, depthToY(stage) - 6);
+    ctx.font = '9px Inter';
+    ctx.fillStyle = colors.textMuted;
+    ctx.fillText(`Excavation Bed: -${stage.toFixed(1)}m`, xLeftWall + 12, depthToY(stage) - 6);
   }
 
-  // Bind Geotech Controls
   function bindExcavationControls() {
     selectSoilProfile.addEventListener('change', updateExcavationSimulation);
     
@@ -700,6 +765,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // 4. AI DIAGNOSTIC STUDIO (TAB 3)
   function initAILossChart() {
     const ctx = document.getElementById('ai-training-chart').getContext('2d');
+    const colors = getThemeColors();
+
     aiChart = new Chart(ctx, {
       type: 'line',
       data: {
@@ -708,7 +775,7 @@ document.addEventListener('DOMContentLoaded', () => {
           {
             label: 'MSE Loss',
             data: [],
-            borderColor: 'rgba(168, 85, 247, 1)',
+            borderColor: '#7c3aed',
             yAxisID: 'y-loss',
             borderWidth: 2,
             pointRadius: 0,
@@ -717,7 +784,7 @@ document.addEventListener('DOMContentLoaded', () => {
           {
             label: 'Accuracy (%)',
             data: [],
-            borderColor: 'rgba(16, 185, 129, 1)',
+            borderColor: '#059669',
             yAxisID: 'y-acc',
             borderWidth: 2,
             pointRadius: 0,
@@ -731,23 +798,23 @@ document.addEventListener('DOMContentLoaded', () => {
         plugins: { legend: { display: false } },
         scales: {
           x: {
-            title: { display: true, text: 'Training Epochs', color: '#94a3b8' },
-            ticks: { color: '#64748b' },
-            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+            title: { display: true, text: 'Training Epochs', color: colors.text },
+            ticks: { color: colors.text },
+            grid: { color: colors.grid }
           },
           'y-loss': {
             type: 'linear',
             position: 'left',
-            title: { display: true, text: 'Loss', color: 'rgba(168, 85, 247, 1)' },
-            ticks: { color: '#64748b' },
-            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+            title: { display: true, text: 'Loss', color: '#7c3aed' },
+            ticks: { color: colors.text },
+            grid: { color: colors.grid }
           },
           'y-acc': {
             type: 'linear',
             position: 'right',
-            title: { display: true, text: 'Accuracy (%)', color: 'rgba(16, 185, 129, 1)' },
-            ticks: { color: '#64748b' },
-            grid: { drawOnChartArea: false } // hide grid overlapping
+            title: { display: true, text: 'Accuracy (%)', color: '#059669' },
+            ticks: { color: colors.text },
+            grid: { drawOnChartArea: false }
           }
         }
       }
@@ -761,9 +828,8 @@ document.addEventListener('DOMContentLoaded', () => {
     headerAIStatus.textContent = 'ONLINE / CALIBRATED';
     headerAIStatus.style.color = 'var(--status-healthy)';
 
-    // Compile message dynamically with scientific tags
     let content = `<b>CLASSIFIED STATUS:</b> <span class="telemetry-value-short ${diagnosis.status}">${diagnosis.label}</span><br>`;
-    content += `<b>RMSD DISPLACEMENT INDEX:</b> <span style="font-family: var(--font-mono); color: var(--accent-cyan); font-weight:bold;">${state.emi.rmsd.toFixed(2)}%</span><br>`;
+    content += `<b>RMSD DISPLACEMENT INDEX:</b> <span style="font-family: var(--font-mono); color: var(--accent-primary); font-weight:bold;">${state.emi.rmsd.toFixed(2)}%</span><br>`;
     if (state.excavation.data) {
       content += `<b>SAFETY FACTOR TELEMETRY:</b> <span style="font-family: var(--font-mono);">${state.excavation.data.structuralFS.toFixed(2)} FS</span><br>`;
     }
@@ -785,13 +851,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const valAccuracy = document.getElementById('ai-telemetry-accuracy');
       const badgeAITrained = document.getElementById('badge-ai-trained');
 
-      // Reset charts
       aiChart.data.datasets[0].data = [];
       aiChart.data.datasets[1].data = [];
       aiChart.update();
 
       aiVisualizer.startTraining(
-        // Callback each epoch
         (epoch, loss, accuracy) => {
           valEpoch.textContent = `${epoch} / 200`;
           valAccuracy.textContent = `${accuracy.toFixed(1)}%`;
@@ -800,7 +864,6 @@ document.addEventListener('DOMContentLoaded', () => {
           aiChart.data.datasets[1].data.push(accuracy);
           aiChart.update();
         },
-        // Callback on complete
         () => {
           btnTrainAI.disabled = false;
           btnTrainAI.classList.remove('btn-secondary');
@@ -808,13 +871,12 @@ document.addEventListener('DOMContentLoaded', () => {
           
           badgeAITrained.textContent = 'ONLINE';
           badgeAITrained.className = 'badge-asia';
-          badgeAITrained.style.borderColor = 'rgba(16, 185, 129, 0.3)';
+          badgeAITrained.style.borderColor = 'var(--card-border)';
           badgeAITrained.style.color = 'var(--status-healthy)';
-          badgeAITrained.style.background = 'rgba(16, 185, 129, 0.08)';
+          badgeAITrained.style.background = 'var(--input-bg)';
 
           state.ai.trained = true;
 
-          // Run first assessment prediction
           let highestRMSD = state.emi.rmsd;
           let fs = 3.0;
           if (state.excavation.data) {
@@ -844,7 +906,7 @@ document.addEventListener('DOMContentLoaded', () => {
         labels: Array.from({ length: 50 }, (_, i) => i + 1),
         datasets: [{
           data: [],
-          borderColor: 'rgba(6, 182, 212, 1)',
+          borderColor: '#2563eb',
           borderWidth: 1.5,
           pointRadius: 0,
           fill: false
@@ -864,8 +926,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateMapSelectedNodeUI(nodeId) {
     state.selectedMapNode = nodeId;
+    const colors = getThemeColors();
     
-    // Highlight sensor pill list
     document.querySelectorAll('.sensor-pill').forEach(pill => {
       if (pill.getAttribute('data-node') === nodeId) {
         pill.classList.add('active');
@@ -874,7 +936,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Update Node details in card
     const nameEl = document.getElementById('map-selected-node');
     const locationEl = document.getElementById('map-node-location');
     const shiftEl = document.getElementById('map-node-shift');
@@ -889,14 +950,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let diagnosis = 'NOMINAL';
     let statusClass = 'healthy';
     
-    // Extract real-time values from current simulator state
     if (nodeId.startsWith('PZT-S')) {
       const idx = parseInt(nodeId.charAt(5)) - 1;
       location = `axial support Strut Level ${idx + 1} (-${[2, 9, 16][idx]}.0m depth)`;
       
       if (state.excavation.data && state.excavation.data.activeStruts[idx]) {
         rmsd = state.excavation.data.sensorTelemetry[`PZT_S${idx+1}`];
-        // Scale frequency shifts proportional to RMSD
         shift = `-${(rmsd * 0.12).toFixed(2)} kHz`;
         
         if (rmsd >= 15.0) {
@@ -912,10 +971,8 @@ document.addEventListener('DOMContentLoaded', () => {
         diagnosis = state.excavation.data ? 'INACTIVE NODE (OFFLINE)' : 'ONLINE / STANDBY';
       }
     } else {
-      // Wall nodes
       const idx = parseInt(nodeId.charAt(5)) - 1;
       location = `Diaphragm retaining wall boundary (-${[4, 14, 24][idx]}.0m depth)`;
-      // Standard static/low variations for walls unless excavation is deep
       if (state.excavation.data) {
         const wallDef = state.excavation.data.maxDeflectionVal;
         rmsd = parseFloat(Math.min(18.0, 0.1 + wallDef * [0.05, 0.1, 0.12][idx]).toFixed(2));
@@ -936,45 +993,39 @@ document.addEventListener('DOMContentLoaded', () => {
     rmsdEl.textContent = `${rmsd.toFixed(2)}%`;
     diagEl.textContent = diagnosis;
 
-    // Apply color class
     rmsdEl.className = `telemetry-value ${statusClass}`;
     diagEl.className = `telemetry-value ${statusClass}`;
 
     // Update map SVG highlights
-    document.querySelectorAll('.sensor-node-dot circle').forEach(c => {
+    document.querySelectorAll('.sensor-node-dot circle:first-child').forEach(c => {
       c.setAttribute('fill', 'var(--status-healthy)');
     });
     
     const activeSvgNode = document.getElementById(`node-${nodeId}`);
     if (activeSvgNode) {
-      const primaryCircle = activeSvgNode.querySelector('circle');
+      const primaryCircle = activeSvgNode.querySelector('circle:first-child');
       if (statusClass === 'critical') {
         primaryCircle.setAttribute('fill', 'var(--status-critical)');
       } else if (statusClass === 'warning') {
         primaryCircle.setAttribute('fill', 'var(--status-warning)');
       } else {
-        primaryCircle.setAttribute('fill', 'var(--accent-cyan)');
+        primaryCircle.setAttribute('fill', 'var(--accent-primary)');
       }
     }
 
-    // Load mini conductance waveform on select
     const baseVal = 1.0;
     const waveform = Array.from({ length: 50 }, (_, i) => {
-      // Create a nice sinusoidal peak wave
       const ratio = i / 25;
-      const peak = Math.exp(-Math.pow(ratio - 1, 2) / 0.1);
-      // Shift peak slightly left based on RMSD
       const peakShifted = Math.exp(-Math.pow(ratio - (1 - rmsd/200), 2) / (0.1 + rmsd/150));
-      return baseVal + peakShifted * 1.5 + Math.random() * 0.05;
+      return baseVal + peakShifted * 1.5 + Math.random() * 0.04;
     });
 
     mapMiniChart.data.datasets[0].data = waveform;
-    mapMiniChart.data.datasets[0].borderColor = statusClass === 'critical' ? 'var(--status-critical)' : statusClass === 'warning' ? 'var(--status-warning)' : 'var(--accent-cyan)';
+    mapMiniChart.data.datasets[0].borderColor = statusClass === 'critical' ? 'var(--status-critical)' : statusClass === 'warning' ? 'var(--status-warning)' : 'var(--accent-primary)';
     mapMiniChart.update();
   }
 
   function bindMapControls() {
-    // Clickable nodes in SVG
     document.querySelectorAll('.sensor-node-dot').forEach(node => {
       node.addEventListener('click', () => {
         const nodeId = node.id.replace('node-', '');
@@ -982,7 +1033,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // Pill selections
     document.querySelectorAll('.sensor-pill').forEach(pill => {
       pill.addEventListener('click', () => {
         const nodeId = pill.getAttribute('data-node');
@@ -991,29 +1041,26 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 6. INITIALIZATION COORDINATION
+  // 6. INITIALIZATION
   function init() {
-    // 1. Setup Charts
     initEMIChart();
     initExcavationCharts();
     initAILossChart();
     initMapMiniChart();
 
-    // 2. Setup AI visual canvas
     aiVisualizer.init();
 
-    // 3. Bind Controller listeners
     bindEMIControls();
     bindExcavationControls();
     bindAIControls();
     bindMapControls();
 
-    // 4. Run initial sweeps/simulations to display baseline state
+    initTheme();
+
     updateEMISweep();
     updateExcavationSimulation();
     updateMapSelectedNodeUI('PZT-S1');
   }
 
-  // Execute initialization
   init();
 });
